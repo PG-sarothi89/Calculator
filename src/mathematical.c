@@ -404,9 +404,11 @@ static void handleBasicArithmetic(void) {
             if (!modulusInt(a, b, &res)) {
                 printf("Error: Modulus by zero or integer overflow is not allowed.\n");
             } else {
-                char inBuf[128], outBuf[64];
-                snprintf(inBuf, sizeof(inBuf), "%lld %% %lld", a, b);
-                snprintf(outBuf, sizeof(outBuf), "%lld", res);
+                char aBuf[32], bBuf[32], inBuf[128], outBuf[64];
+                formatLongLong(a, aBuf, sizeof(aBuf));
+                formatLongLong(b, bBuf, sizeof(bBuf));
+                snprintf(inBuf, sizeof(inBuf), "%s %% %s", aBuf, bBuf);
+                formatLongLong(res, outBuf, sizeof(outBuf));
                 printf("Result: %s = %s\n", inBuf, outBuf);
                 saveHistory("Math", "Modulus", inBuf, outBuf);
             }
@@ -594,13 +596,17 @@ static void handleFactorial(void) {
         if (n < 0) {
             printf("Error: Factorial is not defined for negative integers.\n");
         } else if (n > 20) {
-            printf("Error: %lld! exceeds 64-bit unsigned integer range (maximum supported is 20!).\n", n);
+            char nBuf[32];
+            formatLongLong(n, nBuf, sizeof(nBuf));
+            printf("Error: %s! exceeds 64-bit unsigned integer range (maximum supported is 20!).\n",
+                   nBuf);
         } else {
             unsigned long long res = 0;
             if (calculateFactorial((unsigned int)n, &res)) {
-                char inBuf[32], outBuf[32];
-                snprintf(inBuf, sizeof(inBuf), "%lld!", n);
-                snprintf(outBuf, sizeof(outBuf), "%llu", res);
+                char nBuf[32], inBuf[32], outBuf[32];
+                formatLongLong(n, nBuf, sizeof(nBuf));
+                snprintf(inBuf, sizeof(inBuf), "%s!", nBuf);
+                formatULL(res, outBuf, sizeof(outBuf));
                 printf("Result: %s = %s\n", inBuf, outBuf);
                 saveHistory("Math", "Factorial", inBuf, outBuf);
             } else {
@@ -624,8 +630,10 @@ static void buildIntTupleSummary(const long long *numbers, int count,
     pos = (size_t)openWritten;
 
     for (int i = 0; i < count; i++) {
-        int written = snprintf(buf + pos, size - pos, "%s%lld",
-                               (i == 0) ? "" : ", ", numbers[i]);
+        char numBuf[32];
+        formatLongLong(numbers[i], numBuf, sizeof(numBuf));
+        int written = snprintf(buf + pos, size - pos, "%s%s",
+                               (i == 0) ? "" : ", ", numBuf);
         if (written < 0 || pos + (size_t)written >= size) {
             break;
         }
@@ -669,16 +677,19 @@ static void handleGcdLcm(void) {
         char inBuf[256];
         buildIntTupleSummary(rawNumbers, count, inBuf, sizeof(inBuf));
 
-        printf("Result: GCD%s = %llu\n", inBuf, gcd);
+        char gcdBuf[32];
+        formatULL(gcd, gcdBuf, sizeof(gcdBuf));
+        printf("Result: GCD%s = %s\n", inBuf, gcdBuf);
         if (lcmOk) {
-            char outBuf[128];
-            printf("Result: LCM%s = %llu\n", inBuf, lcm);
-            snprintf(outBuf, sizeof(outBuf), "GCD = %llu, LCM = %llu", gcd, lcm);
+            char lcmBuf[32], outBuf[128];
+            formatULL(lcm, lcmBuf, sizeof(lcmBuf));
+            printf("Result: LCM%s = %s\n", inBuf, lcmBuf);
+            snprintf(outBuf, sizeof(outBuf), "GCD = %s, LCM = %s", gcdBuf, lcmBuf);
             saveHistory("Math", "GCD & LCM", inBuf, outBuf);
         } else {
             char outBuf[64];
             printf("Warning: LCM%s overflows 64-bit unsigned range.\n", inBuf);
-            snprintf(outBuf, sizeof(outBuf), "GCD = %llu (LCM overflow)", gcd);
+            snprintf(outBuf, sizeof(outBuf), "GCD = %s (LCM overflow)", gcdBuf);
             saveHistory("Math", "GCD", inBuf, outBuf);
         }
     } while (readConfirmation("\nCalculate GCD/LCM for another set of numbers? (y/n): "));
@@ -695,8 +706,8 @@ static void handlePrimeChecker(void) {
         int prime = isPrime(n);
         const char *label = prime ? "Prime" : "Not prime";
         char inBuf[32];
-        snprintf(inBuf, sizeof(inBuf), "%lld", n);
-        printf("Result: %lld is %s.\n", n, label);
+        formatLongLong(n, inBuf, sizeof(inBuf));
+        printf("Result: %s is %s.\n", inBuf, label);
         saveHistory("Math", "Prime Check", inBuf, label);
     } while (readConfirmation("\nCheck another number? (y/n): "));
 }
