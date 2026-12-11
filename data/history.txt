@@ -1,0 +1,6 @@
+[Math] Prime Check | -8 | Result: Not prime
+[Math] Prime Check | 7 | Result: Prime
+[Math] Percentage Change | 7 to 5 | Result: 28.57142857% decrease
+[Conversion] Data Storage (Decimal SI) | 5 B to MB | Result: 0.000005 MB
+[Math] Addition | 1 + 4 + 8 + 5 + 3 | Result: 21
+[Math] Addition | 1 + 4 + 8 | Result: 13

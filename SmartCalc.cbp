@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="SmartCalc" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="build/Debug/smartcalc" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="." />
+				<Option object_output="build/obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="build/Release/smartcalc" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="." />
+				<Option object_output="build/obj/Release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-std=c11" />
+			<Add option="-Wall" />
+			<Add option="-Wextra" />
+			<Add option="-pedantic" />
+			<Add directory="include" />
+		</Compiler>
+		<Linker>
+			<Add option="-lm" />
+		</Linker>
+		<Unit filename="include/converter.h" />
+		<Unit filename="include/health.h" />
+		<Unit filename="include/history.h" />
+		<Unit filename="include/input.h" />
+		<Unit filename="include/mathematical.h" />
+		<Unit filename="include/utils.h" />
+		<Unit filename="src/converter.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/health.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/history.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/input.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/main.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/mathematical.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="src/utils.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Extensions />
+	</Project>
+</CodeBlocks_project_file>

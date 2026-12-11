@@ -1,0 +1,1513 @@
+SMARTCALC - MULTI-FUNCTIONAL CALCULATOR
+DETAILED C LANGUAGE PROJECT PLAN
+Version 1.1 - Reviewed and Expanded
+============================================================
+
+DOCUMENT PURPOSE
+----------------
+This document is the implementation blueprint for SmartCalc. It has
+been reviewed and expanded so that each planned feature has a purpose,
+required input, calculation logic, expected output, validation rules,
+and testing guidance.
+
+PROJECT NAME
+------------
+SmartCalc - Multi-Functional Calculator
+
+TAGLINE
+-------
+Beyond Ordinary Calculations.
+
+PROJECT SUMMARY
+---------------
+SmartCalc is a menu-driven C console application that combines:
+  1. Mathematical calculations
+  2. Health and energy estimates (BMI, BMR and TDEE)
+  3. Unit conversions
+  4. Persistent calculation history
+  5. Project information and help
+
+The application is intended as an intermediate-level academic C
+project. It should demonstrate modular programming, functions,
+structures, arrays, pointers, loops, switch-case, input validation,
+the math.h library, and file handling.
+
+RECOMMENDED PROJECT DECISIONS
+-----------------------------
+Programming language: C
+Recommended language standard: C11
+Interface: Professional terminal / console interface
+Architecture: Modular source and header files
+History storage: Permanent text file
+Core scope: All three main modules plus history and validation
+Optional extensions: Memory functions, profiles, favorites, export,
+                     and a full mathematical expression parser
+
+The first release should be menu-driven. A full expression parser is
+not required for the core project.
+
+============================================================
+1. PROJECT OBJECTIVES
+============================================================
+
+1. Combine mathematical, health-estimation and unit-conversion tools
+   in one application.
+2. Organize the program into independent modules.
+3. Use reusable functions instead of placing all logic in main().
+4. Validate user input and handle invalid operations safely.
+5. Save calculation records to a file and display them later.
+6. Make calculations understandable by showing units, formulas or
+   short explanations where useful.
+7. Test every feature with normal, boundary and invalid inputs.
+
+============================================================
+2. USER EXPERIENCE AND APPLICATION NAVIGATION
+============================================================
+
+2.1 Main menu
+
+Display the following menu when the program starts:
+
+================================================
+                    SMARTCALC
+          MULTI-FUNCTIONAL CALCULATOR
+================================================
+1. Mathematical Calculator
+2. Health Calculator
+3. Unit Converter
+4. Calculation History
+5. About SmartCalc
+0. Exit
+------------------------------------------------
+Enter your choice:
+
+2.2 Navigation rules
+
+- Keep displaying the main menu until the user chooses Exit.
+- Each module has its own submenu.
+- Every submenu has a Back to Main Menu option.
+- After a calculation, show the result and offer another operation
+  or a return to the relevant submenu.
+- Invalid choices must display a useful message and ask again.
+- Do not terminate the whole application because one input is invalid.
+- Ask for confirmation before clearing history.
+- On exit, close any open files and display a short goodbye message.
+
+2.3 Terminal presentation
+
+- Use consistent headings and separators.
+- Display units beside values, e.g. 70.00 kg or 175.00 cm.
+- Use a consistent number of decimal places for display.
+- Keep full precision internally; round only for display.
+- Do not use non-standard console functions such as clrscr() or
+  getch() in the core version.
+- ANSI colors may be an optional enhancement, but the program must
+  remain usable without color support.
+
+============================================================
+3. MODULE 1 - MATHEMATICAL CALCULATOR
+============================================================
+
+Purpose:
+Perform common arithmetic and selected scientific calculations.
+
+Suggested submenu:
+
+========== MATHEMATICAL CALCULATOR ==========
+1. Basic Arithmetic
+2. Power and Square Root
+3. Percentage
+4. Factorial
+5. GCD and LCM
+6. Prime Number Checker
+7. Trigonometry
+8. Logarithm
+0. Back to Main Menu
+=============================================
+Enter your choice:
+
+------------------------------------------------------------
+3.1 BASIC ARITHMETIC
+------------------------------------------------------------
+
+Operations:
+  A. Addition
+  B. Subtraction
+  C. Multiplication
+  D. Division
+  E. Modulus (integer operands only)
+
+Inputs:
+  - First number
+  - Operator / operation selection
+  - Second number
+
+Logic:
+  Addition:       result = first + second
+  Subtraction:    result = first - second
+  Multiplication: result = first * second
+  Division:       result = first / second
+  Modulus:        result = first_integer % second_integer
+
+Expected output example:
+  First number: 20
+  Operation: +
+  Second number: 30
+  Result: 20 + 30 = 50
+
+Validation:
+  - Both values must be valid numeric input.
+  - Division must reject a divisor equal to zero.
+  - Modulus must accept integers only.
+  - Modulus must reject a divisor equal to zero.
+  - Check for non-finite floating-point results where applicable.
+  - Consider overflow / range checks for integer operations.
+
+Important implementation note:
+  Use double for general decimal arithmetic. Use a suitable integer
+  type for modulus. Do not cast arbitrary decimal values to integers
+  silently.
+
+Test cases:
+  20 + 30 -> 50
+  20 - 30 -> -10
+  4 * 5 -> 20
+  10 / 4 -> 2.5
+  10 / 0 -> error
+  17 % 5 -> 2
+  5.5 % 2 -> reject as non-integer input
+
+------------------------------------------------------------
+3.2 POWER AND SQUARE ROOT
+------------------------------------------------------------
+
+A. Power
+  Inputs: base and exponent
+  Function: pow(base, exponent) from math.h
+  Example: 2 raised to 5 -> 32
+
+  Validation / edge cases:
+  - Handle 0 raised to a negative exponent as invalid.
+  - A negative base with a non-integer exponent may not have a real
+    result; report a domain error.
+  - Check errno / result finiteness where appropriate.
+  - Explain that very large powers may exceed representable range.
+
+B. Square root
+  Input: non-negative number
+  Function: sqrt(number)
+  Example: square root of 144 -> 12
+
+  Validation:
+  - Negative input is invalid for a real-valued square root.
+  - Zero is valid.
+  - Display a clear error instead of printing NaN.
+
+Test cases:
+  pow(2, 5) -> 32
+  pow(3, 0) -> 1
+  sqrt(144) -> 12
+  sqrt(0) -> 0
+  sqrt(-9) -> error
+
+------------------------------------------------------------
+3.3 PERCENTAGE CALCULATOR
+------------------------------------------------------------
+
+Provide these useful percentage operations:
+
+A. Find X percent of Y
+  Formula: result = (X / 100) * Y
+  Example: 20% of 500 = 100
+
+B. Find what percentage X is of Y
+  Formula: result = (X / Y) * 100
+  Example: 25 is what percent of 200? -> 12.5%
+
+C. Percentage increase / decrease
+  Formula:
+    percentage_change = ((new_value - old_value) / old_value) * 100
+  Positive result means increase; negative result means decrease.
+  Example: from 80 to 100 -> 25% increase.
+
+Validation:
+  - In operations B and C, the denominator / old value must not be zero.
+  - State whether the result is an increase or decrease.
+  - Accept negative values only if the chosen operation's definition
+    supports them; document this behaviour.
+
+------------------------------------------------------------
+3.4 FACTORIAL
+------------------------------------------------------------
+
+Definition:
+  n! = n * (n-1) * ... * 2 * 1
+  0! = 1
+
+Input:
+  A non-negative integer n.
+
+Logic:
+  - Start result at 1.
+  - Multiply by each integer from 1 through n.
+  - Stop if the next multiplication would overflow the chosen type.
+
+Implementation recommendation:
+  Use unsigned long long for a simple integer factorial.
+  With unsigned long long, 20! fits but 21! does not.
+  Reject values above the supported limit rather than allowing
+  overflow.
+
+Validation:
+  - Reject negative values.
+  - Reject decimal values.
+  - Reject values above the supported maximum.
+
+Test cases:
+  0! -> 1
+  1! -> 1
+  5! -> 120
+  20! -> 2432902008176640000
+  21! -> overflow / unsupported input message
+  (-3)! -> reject
+
+------------------------------------------------------------
+3.5 GCD AND LCM
+------------------------------------------------------------
+
+GCD:
+  Greatest common divisor of two integers.
+  Use the Euclidean algorithm:
+    while b is not zero:
+        remainder = a % b
+        a = b
+        b = remainder
+    GCD = absolute value of a
+
+LCM:
+  Least common multiple.
+  Formula:
+    LCM(a, b) = abs((a / GCD(a, b)) * b)
+
+Implementation notes:
+  - Divide before multiplying to reduce overflow risk.
+  - Handle zero values: LCM(a, 0) = 0.
+  - Define GCD(0, 0) as 0 for this application and document it.
+  - Use a safe integer type and check multiplication overflow.
+  - Handle negative inputs by using absolute values carefully.
+
+Test cases:
+  GCD(12, 18) -> 6
+  LCM(12, 18) -> 36
+  GCD(7, 13) -> 1
+  LCM(7, 13) -> 91
+  LCM(0, 8) -> 0
+
+------------------------------------------------------------
+3.6 PRIME NUMBER CHECKER
+------------------------------------------------------------
+
+Definition:
+  A prime number is an integer greater than 1 with exactly two
+  positive divisors: 1 and itself.
+
+Logic:
+  - If n <= 1, it is not prime.
+  - If n == 2, it is prime.
+  - If n is even and greater than 2, it is not prime.
+  - Test odd divisors from 3 while divisor <= n / divisor.
+  - If any divisor divides n exactly, it is not prime.
+  - Otherwise, it is prime.
+
+Use divisor <= n / divisor instead of divisor * divisor <= n
+to avoid multiplication overflow.
+
+Test cases:
+  2 -> Prime
+  17 -> Prime
+  1 -> Not prime
+  0 -> Not prime
+  21 -> Not prime
+  -7 -> Not prime / reject according to input policy
+
+------------------------------------------------------------
+3.7 TRIGONOMETRY
+------------------------------------------------------------
+
+Operations:
+  - sine
+  - cosine
+  - tangent
+
+Input:
+  - angle
+  - angle mode: Degrees or Radians
+
+C math.h functions:
+  sin(), cos(), tan()
+  These functions expect radians.
+
+Degree conversion:
+  radians = degrees * PI / 180
+
+Implementation:
+  - Define PI using a constant with sufficient precision.
+  - If the user selects Degrees, convert before calling math.h.
+  - If the user selects Radians, use the value directly.
+  - For tangent, detect angles where cosine is extremely close to zero
+    and report that tangent is undefined / numerically unstable.
+  - Explain that floating-point comparisons use a small tolerance.
+
+Test cases:
+  sin(30 degrees) -> 0.5
+  cos(60 degrees) -> 0.5
+  tan(45 degrees) -> 1
+  sin(0 degrees) -> 0
+  Radian mode should be tested using known radian values.
+
+------------------------------------------------------------
+3.8 LOGARITHM
+------------------------------------------------------------
+
+Offer:
+  A. Natural logarithm: ln(x) using log(x)
+  B. Base-10 logarithm: log10(x)
+  Optional C. Logarithm with custom base:
+      log_base(x) = log(x) / log(base)
+
+Validation:
+  - x must be greater than zero.
+  - For custom base, base must be greater than zero and not equal to 1.
+  - Display which logarithm was calculated.
+
+Test cases:
+  log10(100) -> 2
+  ln(1) -> 0
+  log10(0) -> error
+  log10(-5) -> error
+  log base 2 of 8 -> 3
+
+============================================================
+4. MODULE 2 - HEALTH CALCULATOR
+============================================================
+
+Purpose:
+Calculate common adult BMI and estimated energy requirements from
+user-entered information. Results are educational estimates and are
+not medical diagnoses.
+
+Suggested submenu:
+
+=============== HEALTH CALCULATOR ===============
+1. Calculate BMI
+2. Calculate BMR
+3. Calculate TDEE
+4. Healthy Weight Range Estimate
+5. Daily Water Intake Estimate (Optional)
+0. Back to Main Menu
+=================================================
+Enter your choice:
+
+------------------------------------------------------------
+4.1 USER DATA INPUT
+------------------------------------------------------------
+
+Collect only the information required by the selected calculation.
+
+Common fields:
+  - Age in years
+  - Weight in kilograms
+  - Height in centimeters
+  - Sex input required by the selected BMR equation
+
+Validation:
+  - Age must be a positive whole number.
+  - Height and weight must be positive.
+  - Reject empty or non-numeric input.
+  - Apply reasonable application limits to catch typing mistakes;
+    explain these are software validation limits, not medical limits.
+  - Do not reuse old values unless the user explicitly chooses a
+    saved profile in a future optional feature.
+  - Display units in every prompt.
+
+Suggested structure:
+  struct HealthInput {
+      int age;
+      double weight_kg;
+      double height_cm;
+      char sex;
+  };
+
+------------------------------------------------------------
+4.2 BMI CALCULATOR
+------------------------------------------------------------
+
+Full name:
+  Body Mass Index
+
+Formula:
+  height_m = height_cm / 100
+  BMI = weight_kg / (height_m * height_m)
+
+Required input:
+  - Weight in kilograms
+  - Height in centimeters or meters (choose one input convention;
+    centimeters are recommended for consistency with BMR).
+
+Example:
+  Weight = 70 kg
+  Height = 175 cm = 1.75 m
+  BMI = 70 / (1.75 * 1.75)
+      = 22.86
+
+Adult category interpretation:
+  BMI < 18.5             Underweight range
+  18.5 <= BMI < 25.0    Healthy / normal range
+  25.0 <= BMI < 30.0    Overweight range
+  BMI >= 30.0            Obesity range
+
+Output:
+  - Entered weight and height
+  - BMI value to two decimal places
+  - Adult category label
+  - Short note that BMI is a screening measure and does not diagnose
+    health status or directly measure body fat.
+
+Validation:
+  - Height must be greater than zero.
+  - Weight must be greater than zero.
+  - Adult categories are intended for adults, not children or teens.
+  - Do not imply that the category alone determines a person's health.
+
+Test:
+  70 kg, 175 cm -> BMI approximately 22.86.
+
+------------------------------------------------------------
+4.3 BMR CALCULATOR
+------------------------------------------------------------
+
+Full name:
+  Basal Metabolic Rate
+
+Use the Mifflin-St Jeor equation.
+
+For male equation:
+  BMR = 10W + 6.25H - 5A + 5
+
+For female equation:
+  BMR = 10W + 6.25H - 5A - 161
+
+Where:
+  W = weight in kilograms
+  H = height in centimeters
+  A = age in years
+
+Required input:
+  - Weight (kg)
+  - Height (cm)
+  - Age (years)
+  - Equation selection (male or female)
+
+Output:
+  - Inputs used
+  - Equation selected
+  - Estimated BMR in kcal/day
+  - Note that it is an equation-based estimate.
+
+Validation:
+  - Age, height and weight must be positive and within configured
+    application input limits.
+  - Do not silently infer the equation; ask the user to select it.
+  - Explain that the equation uses a binary sex category and may not
+    accurately represent every individual.
+  - If the user is unsure which equation applies, do not present the
+    output as personalized medical guidance.
+
+Verified test example:
+  Male equation
+  Weight = 70 kg
+  Height = 175 cm
+  Age = 20 years
+
+  BMR = 10(70) + 6.25(175) - 5(20) + 5
+      = 700 + 1093.75 - 100 + 5
+      = 1698.75 kcal/day
+
+  IMPORTANT: Use 1698.75 for this example. This value has been
+  recalculated and corrected from the earlier draft.
+
+------------------------------------------------------------
+4.4 TDEE CALCULATOR
+------------------------------------------------------------
+
+Full name:
+  Total Daily Energy Expenditure
+
+Purpose:
+Estimate daily energy expenditure by multiplying estimated BMR by
+an activity factor.
+
+Formula:
+  TDEE = BMR * activity_factor
+
+Activity choices:
+  1. Sedentary              1.200
+     Little or no planned exercise
+  2. Lightly active         1.375
+     Light exercise / activity about 1-3 days per week
+  3. Moderately active      1.550
+     Moderate exercise about 3-5 days per week
+  4. Very active            1.725
+     Hard exercise about 6-7 days per week
+  5. Extra active           1.900
+     Very hard activity or physically demanding routine
+
+Required input:
+  - BMR, calculated in the BMR module or entered through a clearly
+    labelled option
+  - Activity level
+
+Recommended workflow:
+  - Ask for age, weight, height and equation selection.
+  - Calculate BMR.
+  - Ask for activity level.
+  - Multiply BMR by selected activity factor.
+
+Output:
+  - BMR
+  - Activity description and factor
+  - Estimated TDEE in kcal/day
+
+Validation:
+  - Activity selection must be between 1 and 5.
+  - BMR must be positive.
+  - Clearly label the result as an estimate, not a prescribed calorie
+    target.
+
+------------------------------------------------------------
+4.5 HEALTHY WEIGHT RANGE ESTIMATE
+------------------------------------------------------------
+
+Recommended definition:
+Estimate the weight range corresponding to adult BMI values from
+18.5 through 24.9 for the entered height.
+
+Formula:
+  lower_weight_kg = 18.5 * height_m * height_m
+  upper_weight_kg = 24.9 * height_m * height_m
+
+Input:
+  - Height in centimeters
+
+Output:
+  - Lower estimated weight boundary
+  - Upper estimated weight boundary
+  - Note that this is a BMI-derived adult range, not a personalized
+    ideal-weight prescription.
+
+Validation:
+  - Height must be positive.
+  - State that this estimate is for adults only.
+
+------------------------------------------------------------
+4.6 DAILY WATER INTAKE ESTIMATE (OPTIONAL)
+------------------------------------------------------------
+
+This is an optional educational feature, not a medical requirement.
+
+If included, use a clearly documented rough calculation such as:
+  estimated_ml = weight_kg * 30
+
+This means 30 mL per kg of body weight as a simple illustrative
+estimate only. It is not suitable for everyone and does not account
+for climate, exercise, pregnancy, illness, medications or fluid
+restrictions.
+
+Output:
+  - Estimated amount in milliliters and liters.
+  - Clear note that individual fluid needs vary and this is not medical
+    advice.
+
+Implementation recommendation:
+  Keep this feature optional. If project time is limited, prioritize
+  BMI, BMR and TDEE instead.
+
+============================================================
+5. MODULE 3 - UNIT CONVERTER
+============================================================
+
+Purpose:
+Convert a user-entered quantity from one supported unit to another.
+
+Recommended user flow:
+  1. Choose a conversion category.
+  2. Enter the value.
+  3. Select the source unit.
+  4. Select the destination unit.
+  5. Calculate and display the result.
+  6. Offer another conversion or return to the converter menu.
+
+General conversion design:
+  For categories with a common base unit:
+    base_value = input_value * source_factor
+    result = base_value / destination_factor
+
+  Temperature uses formulas / offsets and must be handled separately.
+
+For each category:
+  - Show the available units with numbered choices.
+  - Reject invalid unit selections.
+  - Display both original and converted values with unit labels.
+  - Keep conversion factors in one clearly documented location.
+  - Use double for conversion calculations.
+
+------------------------------------------------------------
+5.1 LENGTH CONVERSION
+------------------------------------------------------------
+
+Recommended base unit: meter.
+
+Supported units and factors to meters:
+  Millimeter (mm)   0.001
+  Centimeter (cm)   0.01
+  Meter (m)         1
+  Kilometer (km)    1000
+  Inch (in)         0.0254
+  Foot (ft)         0.3048
+  Yard (yd)         0.9144
+  Mile (mi)         1609.344
+
+Examples:
+  1 km -> 1000 m
+  12 in -> 0.3048 m
+  1 mile -> 1.609344 km
+
+Logic:
+  1. Convert source value to meters using its factor.
+  2. Divide by destination factor.
+  3. Display the result.
+
+Tests:
+  1 km -> m = 1000
+  100 cm -> m = 1
+  1 inch -> cm = 2.54
+  1 foot -> m = 0.3048
+
+------------------------------------------------------------
+5.2 WEIGHT / MASS CONVERSION
+------------------------------------------------------------
+
+Recommended base unit: kilogram.
+
+Supported units and factors to kilograms:
+  Milligram (mg)   0.000001
+  Gram (g)         0.001
+  Kilogram (kg)    1
+  Metric tonne (t) 1000
+  Ounce (oz)       0.028349523125
+  Pound (lb)       0.45359237
+
+Examples:
+  5 kg -> 5000 g
+  1 lb -> 0.45359237 kg
+  1 tonne -> 1000 kg
+
+Logic:
+  Convert source value to kilograms, then kilograms to destination.
+
+Tests:
+  5 kg -> g = 5000
+  1000 g -> kg = 1
+  1 lb -> kg approximately 0.45359237
+
+------------------------------------------------------------
+5.3 TEMPERATURE CONVERSION
+------------------------------------------------------------
+
+Supported units:
+  Celsius (C)
+  Fahrenheit (F)
+  Kelvin (K)
+
+Use a dedicated function with source and destination unit selections.
+
+Formulas:
+  F = (C * 9.0 / 5.0) + 32
+  C = (F - 32) * 5.0 / 9.0
+  K = C + 273.15
+  C = K - 273.15
+
+Suggested robust method:
+  1. Convert source value to Celsius.
+  2. Convert Celsius to destination unit.
+
+Source to Celsius:
+  C source: C = value
+  F source: C = (value - 32) * 5.0 / 9.0
+  K source: C = value - 273.15
+
+Celsius to destination:
+  C destination: result = C
+  F destination: result = C * 9.0 / 5.0 + 32
+  K destination: result = C + 273.15
+
+Validation:
+  - Reject temperatures below absolute zero:
+      Celsius < -273.15
+      Fahrenheit < -459.67
+      Kelvin < 0
+  - Floating-point tolerance may be used near the boundary.
+
+Tests:
+  0 C -> 32 F
+  100 C -> 212 F
+  0 C -> 273.15 K
+  32 F -> 0 C
+  0 K -> -273.15 C
+  -300 C -> reject
+
+------------------------------------------------------------
+5.4 AREA CONVERSION
+------------------------------------------------------------
+
+Recommended base unit: square meter.
+
+Supported units and factors to square meters:
+  Square millimeter (mm2)  0.000001
+  Square centimeter (cm2)  0.0001
+  Square meter (m2)        1
+  Square kilometer (km2)   1000000
+  Square foot (ft2)        0.09290304
+  Square yard (yd2)        0.83612736
+  Acre                     4046.8564224
+  Hectare (ha)             10000
+
+Logic:
+  Convert source to square meters, then to destination.
+
+Tests:
+  1 m2 -> cm2 = 10000
+  1 hectare -> m2 = 10000
+  1 acre -> m2 approximately 4046.8564224
+
+------------------------------------------------------------
+5.5 VOLUME CONVERSION
+------------------------------------------------------------
+
+Recommended base unit: liter.
+
+Supported units and factors to liters:
+  Milliliter (mL)       0.001
+  Liter (L)             1
+  Cubic meter (m3)      1000
+  US liquid gallon      3.785411784
+  US liquid quart       0.946352946
+  US fluid ounce        0.0295735295625
+
+Important:
+  Use US liquid gallon / quart / fluid ounce consistently. Do not mix
+  US customary units with Imperial units without labelling them.
+
+Tests:
+  1 L -> mL = 1000
+  1 m3 -> L = 1000
+  1 US gallon -> L = 3.785411784
+
+------------------------------------------------------------
+5.6 TIME CONVERSION
+------------------------------------------------------------
+
+Recommended base unit: second.
+
+Supported units and factors to seconds:
+  Second (s)  1
+  Minute      60
+  Hour        3600
+  Day         86400
+
+Logic:
+  Convert source to seconds, then to destination.
+
+Tests:
+  2 hours -> minutes = 120
+  1 day -> hours = 24
+  90 seconds -> minutes = 1.5
+
+------------------------------------------------------------
+5.7 SPEED CONVERSION
+------------------------------------------------------------
+
+Recommended base unit: meter per second.
+
+Supported units and factors to meters per second:
+  Meter/second (m/s)       1
+  Kilometer/hour (km/h)   0.2777777777778
+  Mile/hour (mph)         0.44704
+  Knot                    0.5144444444444
+
+Logic:
+  Convert source speed to m/s, then to destination.
+
+Tests:
+  36 km/h -> m/s = 10
+  1 mph -> m/s = 0.44704
+  10 m/s -> km/h = 36
+
+------------------------------------------------------------
+5.8 DIGITAL STORAGE CONVERSION
+------------------------------------------------------------
+
+Offer two clearly labelled systems:
+
+Decimal (SI):
+  1 kB = 1000 bytes
+  1 MB = 1000 kB
+  1 GB = 1000 MB
+  1 TB = 1000 GB
+
+Binary (IEC):
+  1 KiB = 1024 bytes
+  1 MiB = 1024 KiB
+  1 GiB = 1024 MiB
+  1 TiB = 1024 GiB
+
+Implementation:
+  - Ask whether the user wants decimal or binary units.
+  - Convert through bytes as the common base.
+  - Label units accurately: kB/MB/GB for decimal and KiB/MiB/GiB
+    for binary.
+  - If the project uses simplified KB/MB/GB labels, explicitly state
+    which base is being used.
+
+Tests:
+  Decimal: 1 MB -> kB = 1000
+  Binary: 1 MiB -> KiB = 1024
+  Decimal: 1 GB -> MB = 1000
+
+============================================================
+6. CALCULATION HISTORY
+============================================================
+
+Purpose:
+Keep a permanent record of completed calculations.
+
+Main history menu:
+  1. View History
+  2. Clear History
+  0. Back to Main Menu
+
+Record fields recommended:
+  - Category (Math / Health / Conversion)
+  - Operation name
+  - Input summary
+  - Result
+  - Unit, where relevant
+
+Example record:
+  [Math] Addition | 20 + 30 | Result: 50
+  [Health] BMI | 70 kg, 175 cm | Result: 22.86
+  [Conversion] Length | 1 km to m | Result: 1000 m
+
+Implementation details:
+  - Use append mode ("a") to add new records.
+  - Use read mode ("r") to display records.
+  - Use fgets() to read a line at a time.
+  - Check fopen() for NULL before using a file.
+  - Always fclose() files after use.
+  - If history.txt does not exist, show "No history found" rather
+    than treating it as a fatal application error.
+  - Clear history only after confirmation.
+  - If clear is confirmed, truncate the file or recreate it safely.
+  - Report file errors clearly.
+
+History behaviour:
+  - Save only successful calculations.
+  - Do not save invalid attempts.
+  - Save a readable summary, not just the result.
+  - Keep the file format consistent.
+
+============================================================
+7. ABOUT SMARTCALC
+============================================================
+
+Display:
+  - Project name and version
+  - Project purpose
+  - Programming language (C)
+  - Main modules
+  - Developer / team names (to be filled by the student)
+  - A short disclaimer for health estimates
+
+This screen is informational and does not perform calculations.
+
+============================================================
+8. OPTIONAL ADVANCED FEATURES
+============================================================
+
+These features are not required for the first working version. Add
+them only after all core modules are complete and tested.
+
+8.1 Memory functions
+  - M+ : add current result to memory
+  - M- : subtract current result from memory
+  - MR : recall stored memory value
+  - MC : clear memory
+  Validation: define initial memory as zero and display the current
+  memory value when recalled.
+
+8.2 User profile
+  - Allow a user to save age, height, weight and equation selection.
+  - Store profile data in a file.
+  - Ask before overwriting existing profile information.
+  - Validate loaded data before using it.
+  - Do not store unnecessary personal information.
+
+8.3 Favorites
+  - Let users save frequently used conversions or operations.
+  - Store the category and selected units / operation.
+  - Allow viewing and deleting favorites.
+
+8.4 Result export
+  - Export selected calculation results to a separate text report.
+  - Include date/time only if a reliable standard-library method is
+    implemented.
+  - Check file errors and avoid overwriting a report without warning.
+
+8.5 Calculation statistics
+  - Count successful operations by category.
+  - Show totals for Math, Health and Conversion.
+  - Statistics can be calculated by reading the history file.
+
+8.6 Scientific expression parser (advanced extension)
+  - Support expressions such as 5 + 3 * (8 - 2).
+  - Respect operator precedence and parentheses.
+  - Handle invalid expressions and division by zero.
+  - This is a separate advanced feature and is not needed for the
+    first release.
+
+============================================================
+9. RECOMMENDED FOLDER AND FILE STRUCTURE
+============================================================
+
+SmartCalc/
+|
+|-- main.c
+|-- input.c
+|-- input.h
+|-- mathematical.c
+|-- mathematical.h
+|-- health.c
+|-- health.h
+|-- converter.c
+|-- converter.h
+|-- history.c
+|-- history.h
+|-- README.txt
+|
+|-- data/
+|   |-- history.txt
+|   |-- profile.txt       (optional)
+|   |-- favorites.txt     (optional)
+|
+|-- tests/
+    |-- test_math.txt
+    |-- test_health.txt
+    |-- test_converter.txt
+
+Responsibilities:
+
+main.c
+  - main()
+  - mainMenu()
+  - Application navigation and exit
+
+input.c / input.h
+  - Read and validate integers
+  - Read and validate doubles
+  - Read menu choices
+  - Read yes/no confirmation
+  - Prevent invalid input from breaking menu loops
+
+mathematical.c / mathematical.h
+  - All mathematical calculations and math submenu
+
+health.c / health.h
+  - Health input collection and health calculation functions
+
+converter.c / converter.h
+  - Unit menus, conversion factors and conversion functions
+
+history.c / history.h
+  - Save, view and clear history records
+
+README.txt
+  - Project overview
+  - Build instructions
+  - Usage instructions
+  - Known limitations
+
+============================================================
+10. FUNCTION DESIGN / FUNCTION PROTOTYPES
+============================================================
+
+The following are suggested prototypes. They may be adjusted during
+implementation, but each feature should remain a separate function.
+
+main.c:
+  int main(void);
+  void mainMenu(void);
+  void showAbout(void);
+
+input.h:
+  int readInt(const char *prompt, int *value);
+  int readDouble(const char *prompt, double *value);
+  int readChoice(const char *prompt, int min, int max, int *choice);
+  int readConfirmation(const char *prompt);
+
+mathematical.h:
+  void mathematicalMenu(void);
+  double add(double a, double b);
+  double subtract(double a, double b);
+  double multiply(double a, double b);
+  int divide(double a, double b, double *result);
+  int calculatePower(double base, double exponent, double *result);
+  int calculateSquareRoot(double value, double *result);
+  int calculatePercentage(double percent, double value,
+                          double *result);
+  int calculateFactorial(unsigned int n, unsigned long long *result);
+  unsigned long long calculateGCD(unsigned long long a,
+                                  unsigned long long b);
+  int calculateLCM(unsigned long long a, unsigned long long b,
+                   unsigned long long *result);
+  int isPrime(long long n);
+  double toRadians(double degrees);
+  int calculateTrigonometry(int operation, double angle,
+                             int isDegree, double *result);
+  int calculateLogarithm(double value, int logType, double *result);
+
+health.h:
+  struct HealthInput {
+      int age;
+      double weight_kg;
+      double height_cm;
+      char sex;
+  };
+
+  void healthMenu(void);
+  int calculateBMI(double weight_kg, double height_cm,
+                   double *bmi);
+  const char *getBMICategory(double bmi);
+  int calculateBMR(const struct HealthInput *input, double *bmr);
+  double getActivityFactor(int activityChoice);
+  int calculateTDEE(double bmr, double activityFactor,
+                    double *tdee);
+  int calculateHealthyWeightRange(double height_cm,
+                                  double *lower_kg,
+                                  double *upper_kg);
+  double estimateWaterIntake(double weight_kg);
+
+converter.h:
+  void converterMenu(void);
+  int convertLength(double value, int fromUnit, int toUnit,
+                    double *result);
+  int convertMass(double value, int fromUnit, int toUnit,
+                  double *result);
+  int convertTemperature(double value, int fromUnit, int toUnit,
+                         double *result);
+  int convertArea(double value, int fromUnit, int toUnit,
+                  double *result);
+  int convertVolume(double value, int fromUnit, int toUnit,
+                    double *result);
+  int convertTime(double value, int fromUnit, int toUnit,
+                  double *result);
+  int convertSpeed(double value, int fromUnit, int toUnit,
+                   double *result);
+  int convertDataStorage(double value, int fromUnit, int toUnit,
+                         int system, double *result);
+
+history.h:
+  int saveHistory(const char *category, const char *operation,
+                  const char *inputSummary, const char *resultSummary);
+  void viewHistory(void);
+  int clearHistory(void);
+
+Return convention:
+  - For calculation functions that can fail, return 1 on success and
+    0 on invalid input / calculation failure.
+  - Put the calculated value in the output pointer only on success.
+  - For simple arithmetic functions, return the value directly.
+  - Use const pointers for input-only structures and strings.
+
+============================================================
+11. INPUT HANDLING STRATEGY
+============================================================
+
+Recommended approach:
+  Use fgets() to read a complete line, then parse with strtol() for
+  integers or strtod() for floating-point numbers.
+
+Why:
+  scanf() can leave invalid characters in the input buffer and cause
+  repeated input failures if not handled carefully.
+
+Input function requirements:
+  - Read a line into a fixed-size buffer.
+  - Detect empty input.
+  - Parse the expected numeric type.
+  - Check that at least one digit was parsed.
+  - Skip trailing whitespace.
+  - Reject unexpected trailing characters.
+  - Detect range errors.
+  - Return a success/failure status.
+  - Prompt again after invalid input.
+
+General rules:
+  - Never use an uninitialized variable.
+  - Never assume input conversion succeeded.
+  - Avoid gets(); it is unsafe and removed from modern C.
+  - Avoid non-standard functions in the core program.
+
+============================================================
+12. ERROR HANDLING CHECKLIST
+============================================================
+
+Application:
+  [ ] Invalid menu selection
+  [ ] Empty input
+  [ ] Letters entered instead of numbers
+  [ ] Extremely long input line
+  [ ] File cannot be opened
+  [ ] User chooses Back or Exit
+
+Mathematics:
+  [ ] Division by zero
+  [ ] Modulus by zero
+  [ ] Decimal input for integer-only operations
+  [ ] Negative square root
+  [ ] Invalid logarithm input
+  [ ] Invalid custom logarithm base
+  [ ] Negative factorial
+  [ ] Factorial overflow
+  [ ] LCM overflow
+  [ ] Invalid power domain
+  [ ] Trigonometric tangent near undefined points
+  [ ] Non-finite calculation result
+
+Health:
+  [ ] Zero or negative height
+  [ ] Zero or negative weight
+  [ ] Invalid age
+  [ ] Invalid sex/equation selection
+  [ ] Invalid activity selection
+  [ ] Child / teen BMI category warning
+  [ ] Units entered or displayed incorrectly
+
+Converter:
+  [ ] Invalid category selection
+  [ ] Invalid source unit
+  [ ] Invalid destination unit
+  [ ] Temperature below absolute zero
+  [ ] Wrong conversion factor
+  [ ] Decimal/binary storage system confusion
+  [ ] Very large input / overflow
+
+History:
+  [ ] History file missing
+  [ ] History file empty
+  [ ] File read error
+  [ ] File write error
+  [ ] Clear-history confirmation
+  [ ] Save only successful results
+
+============================================================
+13. TESTING PLAN
+============================================================
+
+Test each function independently before connecting it to the menus.
+Then test complete user workflows.
+
+13.1 Mathematical tests
+
+Operation / Input                    Expected
+------------------------------------------------------------
+20 + 30                              50
+20 - 30                              -10
+4 * 5                                20
+10 / 4                               2.5
+10 / 0                               Error
+17 % 5                               2
+2 ^ 5                                32
+sqrt(144)                            12
+sqrt(-9)                             Error
+20% of 500                           100
+25 is what % of 200                  12.5%
+5!                                   120
+0!                                   1
+21!                                  Overflow / unsupported
+GCD(12, 18)                          6
+LCM(12, 18)                          36
+Prime(17)                            Prime
+Prime(21)                            Not prime
+sin(30 degrees)                      0.5
+cos(60 degrees)                      0.5
+tan(45 degrees)                      1
+log10(100)                           2
+log10(0)                             Error
+
+13.2 Health tests
+
+Test case:
+  BMI: 70 kg, 175 cm
+  Expected: approximately 22.86
+
+Test case:
+  BMR male equation: 70 kg, 175 cm, age 20
+  Expected: 1698.75 kcal/day
+
+Test case:
+  TDEE: BMR 1698.75, sedentary factor 1.2
+  Expected: 2038.5 kcal/day
+
+Test case:
+  Healthy adult BMI weight range at 175 cm
+  Lower = 18.5 * 1.75 * 1.75 = 56.65625 kg
+  Upper = 24.9 * 1.75 * 1.75 = 76.25625 kg
+
+13.3 Unit conversion tests
+
+Conversion                           Expected
+------------------------------------------------------------
+1 km -> m                            1000 m
+100 cm -> m                          1 m
+1 inch -> cm                         2.54 cm
+1 kg -> g                            1000 g
+1 lb -> kg                           0.45359237 kg
+0 C -> F                             32 F
+100 C -> F                           212 F
+0 C -> K                             273.15 K
+1 m2 -> cm2                          10000 cm2
+1 hectare -> m2                      10000 m2
+1 L -> mL                            1000 mL
+1 m3 -> L                            1000 L
+2 hours -> minutes                   120 minutes
+36 km/h -> m/s                       10 m/s
+Decimal 1 MB -> kB                   1000 kB
+Binary 1 MiB -> KiB                  1024 KiB
+
+13.4 History tests
+
+- Save one mathematical result and verify it appears.
+- Save one health result and verify it appears.
+- Save one conversion result and verify it appears.
+- Close and reopen the program; history must remain.
+- Clear history and verify the file is empty.
+- Start without a history file; program must still run.
+
+13.5 Integration tests
+
+- Main menu -> Math -> operation -> result -> main menu.
+- Main menu -> Health -> BMI -> result -> main menu.
+- Main menu -> Converter -> Length -> result -> main menu.
+- Main menu -> History -> view -> clear -> confirm.
+- Enter invalid menu choice and continue.
+- Exit cleanly from the main menu.
+
+============================================================
+14. DEVELOPMENT ROADMAP
+============================================================
+
+PHASE 1 - PROJECT SETUP
+  1. Create the folder structure.
+  2. Create all .c and .h files.
+  3. Implement the input helper functions.
+  4. Implement the main menu and navigation.
+  Completion condition:
+    All menus work, invalid choices are handled, and Back / Exit work.
+
+PHASE 2 - MATHEMATICAL MODULE
+  1. Implement basic arithmetic.
+  2. Implement power and square root.
+  3. Implement percentage operations.
+  4. Implement factorial with overflow protection.
+  5. Implement GCD and LCM.
+  6. Implement prime checking.
+  7. Implement trigonometry with degree/radian mode.
+  8. Implement logarithms.
+  Completion condition:
+    Every mathematical test passes, including invalid inputs.
+
+PHASE 3 - HEALTH MODULE
+  1. Implement reusable health input collection.
+  2. Implement BMI and adult category interpretation.
+  3. Implement Mifflin-St Jeor BMR.
+  4. Implement activity-level selection and TDEE.
+  5. Implement BMI-based healthy weight range.
+  6. Add optional water estimate only if time permits.
+  Completion condition:
+    Formula test values match and all units are displayed correctly.
+
+PHASE 4 - UNIT CONVERTER
+  1. Implement length using base-unit factors.
+  2. Implement mass using base-unit factors.
+  3. Implement temperature separately.
+  4. Implement area.
+  5. Implement volume.
+  6. Implement time.
+  7. Implement speed.
+  8. Implement decimal and binary data storage.
+  Completion condition:
+    All conversion test cases pass.
+
+PHASE 5 - HISTORY AND POLISH
+  1. Design a readable history record format.
+  2. Save successful results.
+  3. Display saved records.
+  4. Add clear-history confirmation.
+  5. Improve formatting and error messages.
+  Completion condition:
+    History survives program restart and handles missing files.
+
+PHASE 6 - FINAL TESTING AND DOCUMENTATION
+  1. Run all unit tests.
+  2. Run integration tests.
+  3. Fix defects.
+  4. Prepare screenshots / terminal output examples.
+  5. Write README and project report.
+  6. Demonstrate the complete application.
+  Completion condition:
+    A clean build, complete report and successful demonstration.
+
+============================================================
+15. BUILD AND RUN INSTRUCTIONS
+============================================================
+
+Recommended compiler:
+  GCC
+
+Compile example:
+  gcc -std=c11 -Wall -Wextra -pedantic main.c input.c \
+      mathematical.c health.c converter.c history.c -o smartcalc -lm
+
+Notes:
+  - The -lm option links the math library on common GCC/Linux setups.
+  - The exact command may differ on Windows or within an IDE.
+  - Fix compiler warnings rather than ignoring them.
+  - Keep generated executable files outside source files if desired.
+
+============================================================
+16. PROJECT REPORT STRUCTURE
+============================================================
+
+1. Cover Page
+2. Abstract
+3. Introduction
+4. Problem Statement
+5. Project Objectives
+6. Scope of the Project
+7. Software and Hardware Requirements
+8. System Architecture
+9. Flowchart
+10. Module Descriptions
+11. Algorithms and Mathematical Formulas
+12. Data Structures and File Handling
+13. Implementation Details
+14. Screenshots / Sample Outputs
+15. Testing and Results
+16. Limitations
+17. Future Improvements
+18. Conclusion
+19. References
+
+============================================================
+17. FINAL SCOPE AND PRIORITY
+============================================================
+
+MUST-HAVE FOR VERSION 1.0
+  [ ] Main menu and submenu navigation
+  [ ] Basic arithmetic
+  [ ] Power and square root
+  [ ] Percentage
+  [ ] Factorial
+  [ ] GCD and LCM
+  [ ] Prime checker
+  [ ] Trigonometry with degree/radian selection
+  [ ] Logarithms
+  [ ] BMI
+  [ ] BMR
+  [ ] TDEE
+  [ ] Length conversion
+  [ ] Mass conversion
+  [ ] Temperature conversion
+  [ ] Area conversion
+  [ ] Volume conversion
+  [ ] Time conversion
+  [ ] Speed conversion
+  [ ] Data storage conversion
+  [ ] Input validation and error handling
+  [ ] Persistent calculation history
+  [ ] About screen
+
+OPTIONAL IF TIME PERMITS
+  [ ] Healthy weight range estimate
+  [ ] Daily water intake estimate
+  [ ] Memory functions
+  [ ] User profile
+  [ ] Favorites
+  [ ] Result export
+  [ ] Calculation statistics
+  [ ] Scientific expression parser
+
+Recommended implementation order:
+  Complete all MUST-HAVE features first. Add optional features only
+  after the complete core application compiles and passes its tests.
+
+============================================================
+18. IMPORTANT DESIGN AND QUALITY RULES
+============================================================
+
+1. Keep main() short; delegate work to module functions.
+2. Use meaningful names and consistent formatting.
+3. Put function declarations in header files.
+4. Use include guards in every header.
+5. Use double for decimal calculations.
+6. Check every user input before using it.
+7. Check file pointers returned by fopen().
+8. Close every file that is opened.
+9. Check for division by zero and arithmetic overflow.
+10. Use correct units in prompts and outputs.
+11. Keep conversion factors centralized and documented.
+12. Do not round intermediate values unnecessarily.
+13. Explain health formulas and their limitations.
+14. Test each function before integrating it into the menu.
+15. Compile with warnings enabled and resolve warnings.
+
+============================================================
+19. REVIEW NOTES - CORRECTIONS FROM THE EARLIER PLAN
+============================================================
+
+The earlier plan was a good high-level outline, but it did not fully
+specify the algorithm, input, output, edge cases and tests for every
+feature. This revised plan adds those implementation details.
+
+Specific corrections and clarifications:
+  - Corrected the male BMR example:
+      70 kg, 175 cm, age 20 = 1698.75 kcal/day,
+      not 1718.75 kcal/day.
+  - Defined the healthy-weight estimate using adult BMI boundaries
+    rather than leaving the formula unspecified.
+  - Added explicit conversion factors for every listed unit family.
+  - Separated temperature conversion from base-factor conversions
+    because temperature scales use offsets.
+  - Clarified decimal versus binary digital storage units.
+  - Added factorial and LCM overflow considerations.
+  - Added degree-to-radian conversion for math.h trigonometry.
+  - Added a safer line-based input strategy using fgets(), strtol()
+    and strtod().
+  - Added detailed history-file behaviour and testing.
+  - Marked water intake and other less essential health estimates as
+    optional, with assumptions and limitations.
+  - Added function prototype suggestions, development completion
+    criteria and integration tests.
+
+END OF DETAILED PROJECT PLAN
+============================================================
